@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Exams & Quiz Progress Records" %} | Grow'n'Learn{% endblock %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><a href="/">{% trans "Home" %}</a></li>
+		<li class="breadcrumb-item active" aria-current="page">{% trans "Exams & Quiz Progress Records" %}</li>
+	</ol>
+</nav>
+
+<div class="title-1"><i class="fas fa-check-double"></i>{% trans "Exams & Quiz Progress Records" %}</div>
+
+<div class="filter-form-wrap my-3">
+	<form action="" method="GET" class="d-flex flex-wrap align-items-center gap-2 m-0">
+		<span class="text-secondary small fw-semibold me-1"><i class="fas fa-filter text-primary me-1"></i>{% trans "Filter by" %}:</span>
+		<input type="text" name="user_filter" class="form-control d-inline-block w-auto" placeholder="Student Roll/Username" value="{{ request.GET.user_filter }}">
+		<input type="text" name="quiz_filter" class="form-control d-inline-block w-auto" placeholder="Quiz Title" value="{{ request.GET.quiz_filter }}">
+		<button type="submit" class="btn btn-filter-submit btn-sm">
+			<i class="fas fa-search me-1"></i>{% trans "Apply Filter" %}
+		</button>
+		<a href="{{ request.path }}" class="btn btn-filter-reset btn-sm">
+			<i class="fas fa-undo me-1"></i>{% trans "Reset" %}
+		</a>
+	</form>
+</div>
+
+{% if sitting_list %}
+	<div class="table-responsive table-shadow table-light table-striped m-0 mt-4">
+		<table class="table table-hover">
+			<thead>
+				<tr>
+					<th>#</th>
+					<th>{% trans "Student" %}</th>
+					<th>{% trans "Course" %}</th>
+					<th>{% trans "Mock Test / Quiz" %}</th>
+					<th>{% trans "Completion Date" %}</th>
+					<th>{% trans "Score (%)" %}</th>
+					<th>{% trans "Action" %}</th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for sitting in sitting_list %}
+			<tr>
+				<td>{{ forloop.counter }}.</td>
+				<td><span class="fw-semibold text-primary">{{ sitting.user.get_full_name|default:sitting.user.username }}</span></td>
+				<td>{{ sitting.quiz.course }}</td>
+				<td>{{ sitting.quiz.title }}</td>
+				<td>{{ sitting.end|date:"M d, Y - h:i A" }}</td>
+				<td>
+					<span class="badge {% if sitting.get_percent_correct >= 50 %}bg-success{% else %}bg-danger{% endif %} px-2 py-1">
+						{{ sitting.get_percent_correct }}%
+					</span>
+				</td>
+				<td>
+					<a href="{% url 'quiz_marking_detail' pk=sitting.id %}" class="btn btn-sm btn-outline-primary">
+						<i class="fas fa-eye me-1"></i>{% trans "View Details" %}
+					</a>
+				</td>
+			</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{% else %}
+	<div class="table-empty-card">
+		<div class="empty-icon"><i class="fas fa-check-double"></i></div>
+		<h5>{% trans "No Exam & Quiz Records Found" %}</h5>
+		<p>{% trans "Completed exams and evaluated quiz attempts will automatically appear here." %}</p>
+	</div>
+{% endif %}
+
+{% endblock content %}

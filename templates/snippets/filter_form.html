@@ -1,0 +1,19 @@
+{% load i18n %}
+{% if filter.form %}
+<div class="filter-form-wrap">
+    <form action="" method="get" class="d-flex flex-wrap align-items-center gap-2 m-0">
+        <span class="text-secondary small fw-semibold me-1"><i class="fas fa-filter text-primary me-1"></i>{% trans "Filter by" %}:</span>
+        {% for field in filter.form %}
+        <div class="d-inline-block">
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button class="btn btn-filter-submit btn-sm" type="submit">
+            <i class="fas fa-search me-1"></i>{% trans "Apply Filter" %}
+        </button>
+        <a href="{{ request.path }}" class="btn btn-filter-reset btn-sm" title="Clear Filters">
+            <i class="fas fa-undo me-1"></i>{% trans "Reset" %}
+        </a>
+    </form>
+</div>
+{% endif %}

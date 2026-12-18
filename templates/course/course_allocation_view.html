@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "MCA Program & Course Allocation" %} | Grow'n'Learn{% endblock title %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{% trans "Home" %}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans "Programs" %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans "MCA & Course Allocations" %}</li>
+    </ol>
+</nav>
+
+{% if request.user.is_superuser %}
+<div class="manage-wrap">
+    <a class="btn btn-primary" href="{% url 'course_allocation' %}"><i class="fas fa-plus me-1"></i>{% trans "Allocate Course" %}</a>
+</div>
+{% endif %}
+
+<div class="card p-4 shadow-sm border-0 mb-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold text-dark mb-1"><i class="fas fa-laptop-code text-primary me-2"></i>Master of Computer Applications (MCA)</h4>
+            <p class="text-muted small mb-0">Department of Computer Applications • Autonomous Campus • 2-Year Post-Graduate Program</p>
+        </div>
+        <div>
+            <span class="badge bg-primary px-3 py-2">Approved Intake: 60 Seats</span>
+            <span class="badge bg-light text-dark border px-3 py-2 ms-1">Duration: 4 Semesters</span>
+        </div>
+    </div>
+</div>
+
+<div class="title-1"><i class="fas fa-tasks"></i>{% trans "Faculty & Course Allocations" %}</div>
+
+{% include 'snippets/messages.html' %}
+{% include 'snippets/filter_form.html' %}
+
+<div class="table-responsive table-shadow table-light table-striped m-0 mt-3">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{% trans "Professor" %}</th>
+                <th>{% trans "Allocated Courses" %}</th>
+                {% if request.user.is_superuser %}
+                <th>{% trans "Action" %}</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in filter.qs %}
+            <tr>
+                <td>{{ forloop.counter }}.</td>
+                <td>
+                    <a href="{{ course.lecturer.get_absolute_url }}" class="fw-semibold text-primary">
+                        <i class="fas fa-chalkboard-teacher text-secondary me-1"></i> {{ course.lecturer.get_full_name }}
+                    </a>
+                </td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for i in course.courses.all %}
+                        <a class="badge bg-primary-subtle text-primary border text-decoration-none px-2 py-1" href="{{ i.get_absolute_url }}">
+                            {{ i }}
+                        </a>
+                        {% empty %}
+                        <span class="text-muted small">No courses linked</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                {% if request.user.is_superuser %}
+                <td>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'edit_allocated_course' pk=course.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'course_deallocate' pk=course.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans 'Deallocate' %}">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    <div class="table-empty-card">
+                        <div class="empty-icon"><i class="fas fa-tasks"></i></div>
+                        <h5>{% trans "No Course Allocations Found" %}</h5>
+                        <p>{% trans "No course allocation records match the current filter." %}</p>
+                        {% if request.user.is_superuser %}
+                        <a href="{% url 'course_allocation' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>{% trans "Allocate Course Now" %}
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

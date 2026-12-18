@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Admin Panel" %} | Grow'n'Learn{% endblock title %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{% trans "Home" %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans "Admin Panel" %}</li>
+    </ol>
+</nav>  
+
+<div class="title-1"><i class="fas fa-user-tie"></i>{% trans "Admin Panel" %}</div>
+<br>
+
+{% include 'snippets/messages.html' %}
+
+<div class="container-fluid">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm border-0 mb-3">
+                <h6 class="fw-bold mb-1">{% trans "Manage" %} <a class="link text-primary" href="{% url 'lecturer_list' %}">{% trans "Professors" %} &raquo;</a></h6>
+                <p class="text-muted small mb-0">View, add, update, and manage college professors and faculty accounts.</p>
+            </div>
+
+            <div class="card p-3 shadow-sm border-0 mb-3">
+                <h6 class="fw-bold mb-1">{% trans "Manage" %} <a class="link text-primary" href="{% url 'student_list' %}">{% trans "Students" %} &raquo;</a></h6>
+                <p class="text-muted small mb-0">Manage enrolled student profiles, programs, and academic records.</p>
+            </div>
+
+            <div class="card p-3 shadow-sm border-0 mb-3">
+                <h6 class="fw-bold mb-1">{% trans "Manage" %} <a class="link text-primary" href="{% url 'home' %}">{% trans "News & Events" %} &raquo;</a></h6>
+                <p class="text-muted small mb-0">Publish campus announcements, events, and academic notices.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm border-0 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1">{% trans "Course Add & Drop Window" %}</h6>
+                        <p class="text-muted small mb-0">Allow students to register or drop elective courses.</p>
+                    </div>
+                    <label class="switch switch-text switch-success switch-pill">
+                        <input type="checkbox" class="switch-input" checked="true">
+                        <span data-on="On" data-off="Off" class="switch-label"></span>
+                        <span class="switch-handle"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="card p-3 shadow-sm border-0 mb-3">
+                <h6 class="fw-bold mb-1">{% trans "Manage" %} <a class="link text-primary" href="{% url 'programs' %}">{% trans "Programs" %} &raquo;</a></h6>
+                <p class="text-muted small mb-0">Organize academic degree programs, courses, and syllabus curriculum.</p>
+            </div>
+
+            <div class="card p-3 shadow-sm border-0 mb-3">
+                <h6 class="fw-bold mb-1">{% trans "Manage" %} <a class="link text-primary" href="{% url 'course_allocation_view' %}">{% trans "Course Allocations" %} &raquo;</a></h6>
+                <p class="text-muted small mb-0">Assign courses to faculty members across departments.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

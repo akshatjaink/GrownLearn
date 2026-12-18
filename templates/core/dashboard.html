@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Dashboard" %} | Grow'n'Learn{% endblock title %}
+{% load static %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{% trans "Home" %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans "Dashboard" %}</li>
+    </ol>
+</nav>
+
+{% include 'snippets/messages.html' %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h1 class="title-1"><i class="fas fa-tachometer-alt"></i>{% trans "College Dashboard" %}</h1>
+	<span class="badge bg-primary px-3 py-2" style="font-size: 0.85rem;">
+		<i class="fas fa-university me-1"></i> Campus Analytics
+	</span>
+</div>
+
+<!-- 8 Key Metrics Cards -->
+<div class="row users-count g-3 px-2 mb-4">
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-user-graduate bg-light-aqua"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Students" %}</span>
+				<h2 class="text-dark">3,600</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-chalkboard-teacher bg-light-orange"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Professors" %}</span>
+				<h2 class="text-dark">100</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-user-shield bg-light-red"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Administrators" %}</span>
+				<h2 class="text-dark">10</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-flask bg-light-purple"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Lab Assistance" %}</span>
+				<h2 class="text-dark">40</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-book-reader bg-light-red"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Librarians" %}</span>
+				<h2 class="text-dark">16</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-user-check bg-light-purple"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Supervisors" %}</span>
+				<h2 class="text-dark">50</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-briefcase bg-light-orange"></i></h3>
+			<div class="text-right pl-2">
+				<span class="text-muted small">{% trans "Office Assistance" %}</span>
+				<h2 class="text-dark">170</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-3">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-users bg-light-aqua"></i></h3>
+			<div class="text-right">
+				<span class="text-muted small">{% trans "Others" %}</span>
+				<h2 class="text-dark">150</h2>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Charts Grid: 4 Balanced Analytical Charts -->
+<div class="row g-3 px-2 mb-4">
+	<!-- 1. Website Traffic by User Type -->
+	<div class="col-md-6">
+		<div class="chart-wrap p-3 bg-white h-100">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="traffic"></canvas>
+		</div>
+	</div>
+
+	<!-- 2. Enrollment per Course -->
+	<div class="col-md-6">
+		<div class="chart-wrap p-3 bg-white h-100">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="enrollement"></canvas>
+		</div>
+	</div>
+
+	<!-- 3. Students Average Grade / Performance -->
+	<div class="col-md-6">
+		<div class="chart-wrap p-3 bg-white h-100">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="students_grade"></canvas>
+		</div>
+	</div>
+
+	<!-- 4. Number of Professors Across Courses (New Bar Chart in place of old Latest Activities) -->
+	<div class="col-md-6">
+		<div class="chart-wrap p-3 bg-white h-100">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="teachers_per_course"></canvas>
+		</div>
+	</div>
+</div>
+
+<!-- Latest Activities: Repositioned below charts with modern timeline styling -->
+<div class="row px-2 mb-4">
+	<div class="col-12">
+		<div class="card shadow-sm border-0 p-4 bg-white">
+			<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+				<h5 class="fw-bold mb-0 text-dark">
+					<i class="fas fa-stream text-primary me-2"></i>{% trans "Latest Campus Activities" %}
+				</h5>
+				<span class="badge bg-light text-muted border">Live Activity Feed</span>
+			</div>
+			<ul class="activity-timeline">
+				{% for log in logs %}
+				<li>
+					<span class="fw-semibold text-dark">{{ log.message }}</span>
+					<div class="text-muted small"><i class="far fa-calendar-alt me-1"></i>{{ log.created_at|date:"d M, Y" }}</div>
+				</li>
+				{% empty %}
+				<li>
+					<span class="fw-semibold text-dark">Annual Technical Symposium &amp; Hackathon schedule.</span>
+					<div class="text-muted small"><i class="far fa-calendar-alt me-1"></i>16 Nov, 2026</div>
+				</li>
+				<li>
+					<span class="fw-semibold text-dark">Internal Assessment and Mid-Term Quiz records published for First Semester students.</span>
+					<div class="text-muted small"><i class="far fa-calendar-alt me-1"></i>31 Oct, 2026</div>
+				</li>
+				{% endfor %}
+			</ul>
+		</div>
+	</div>
+</div>
+
+{% endblock content %}
+
+{% block js %}
+<script src="{% url 'javascript-catalog' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+	$('.fa-expand-alt').click(function () {
+		if ($(this).parent('.chart-wrap').parent().hasClass('expand')) {
+			$('.expand').removeClass('expand');
+		} else {
+			$('.expand')?.removeClass('expand');
+			$(this).parent('.chart-wrap').parent().addClass('expand');
+		}
+	});
+
+	$(document).ready(function () {
+		// 1. Daily Portal Traffic by User Type
+		const trafficLabels = ['10 Nov', '11 Nov', '12 Nov', '13 Nov', '14 Nov', '15 Nov'];
+		const trafficData = {
+			labels: trafficLabels,
+			datasets: [
+				{
+					label: gettext('Students'),
+					backgroundColor: 'rgba(37, 99, 235, 0.15)',
+					borderColor: 'rgb(37, 99, 235)',
+					borderWidth: 2,
+					tension: 0.3,
+					fill: true,
+					data: [185, 210, 235, 250, 240, 275]
+				},
+				{
+					label: gettext('Professors'),
+					backgroundColor: 'rgba(16, 185, 129, 0.15)',
+					borderColor: 'rgb(16, 185, 129)',
+					borderWidth: 2,
+					tension: 0.3,
+					fill: true,
+					data: [82, 89, 94, 98, 95, 100]
+				},
+				{
+					label: gettext('Staff'),
+					backgroundColor: 'rgba(245, 158, 11, 0.15)',
+					borderColor: 'rgb(245, 158, 11)',
+					borderWidth: 2,
+					tension: 0.3,
+					fill: true,
+					data: [45, 52, 58, 62, 56, 60]
+				},
+				{
+					label: gettext('Admins'),
+					backgroundColor: 'rgba(239, 68, 68, 0.15)',
+					borderColor: 'rgb(239, 68, 68)',
+					borderWidth: 2,
+					tension: 0.3,
+					fill: true,
+					data: [10, 10, 10, 10, 10, 10]
+				}
+			]
+		};
+
+		new Chart(document.getElementById('traffic'), {
+			type: 'line',
+			data: trafficData,
+			options: {
+				responsive: true,
+				plugins: {
+					title: {
+						display: true,
+						text: gettext('Daily Portal Traffic by User Type'),
+						font: { size: 15, weight: 'bold' },
+						padding: 12
+					},
+					legend: { position: 'bottom' }
+				},
+				scales: {
+					y: { beginAtZero: true }
+				}
+			}
+		});
+
+		// 2. Enrollment per Course (Last 5 Years)
+		const enrollmentYears = ['2022', '2023', '2024', '2025', '2026'];
+		const enrollmentData = {
+			labels: enrollmentYears,
+			datasets: [
+				{
+					label: 'Comp. Eng',
+					backgroundColor: 'rgba(59, 130, 246, 0.8)',
+					data: [240, 240, 300, 300, 300]
+				},
+				{
+					label: 'IT',
+					backgroundColor: 'rgba(16, 185, 129, 0.8)',
+					data: [120, 120, 150, 180, 180]
+				},
+				{
+					label: 'MCA',
+					backgroundColor: 'rgba(245, 158, 11, 0.8)',
+					data: [60, 60, 60, 60, 60]
+				},
+				{
+					label: 'MBA',
+					backgroundColor: 'rgba(139, 92, 246, 0.8)',
+					data: [180, 180, 210, 240, 240]
+				},
+				{
+					label: 'Mechanical',
+					backgroundColor: 'rgba(239, 68, 68, 0.8)',
+					data: [180, 180, 180, 150, 150]
+				}
+			]
+		};
+
+		new Chart(document.getElementById('enrollement'), {
+			type: 'bar',
+			data: enrollmentData,
+			options: {
+				responsive: true,
+				plugins: {
+					title: {
+						display: true,
+						text: gettext('Enrollment per Program (Last 5 Years)'),
+						font: { size: 15, weight: 'bold' },
+						padding: 12
+					},
+					legend: { position: 'bottom' }
+				},
+				scales: {
+					y: { beginAtZero: true }
+				}
+			}
+		});
+
+		// 3. Students Average Grade (Performance)
+		const gradeData = {
+			labels: ['2022', '2023', '2024', '2025', '2026'],
+			datasets: [
+				{
+					label: 'MCA',
+					backgroundColor: 'rgba(245, 158, 11, 0.8)',
+					data: [82, 85, 87, 88, 90]
+				},
+				{
+					label: 'MBA',
+					backgroundColor: 'rgba(139, 92, 246, 0.8)',
+					data: [79, 81, 84, 85, 86]
+				},
+				{
+					label: 'Comp. Eng',
+					backgroundColor: 'rgba(59, 130, 246, 0.8)',
+					data: [85, 86, 88, 91, 93]
+				},
+				{
+					label: 'IT',
+					backgroundColor: 'rgba(16, 185, 129, 0.8)',
+					data: [81, 83, 85, 87, 89]
+				}
+			]
+		};
+
+		new Chart(document.getElementById('students_grade'), {
+			type: 'bar',
+			data: gradeData,
+			options: {
+				responsive: true,
+				plugins: {
+					title: {
+						display: true,
+						text: gettext('Students Average Grade / Performance (%)'),
+						font: { size: 15, weight: 'bold' },
+						padding: 12
+					},
+					legend: { position: 'bottom' }
+				},
+				scales: {
+					y: { min: 60, max: 100 }
+				}
+			}
+		});
+
+		// 4. Number of Professors Across Courses / Departments (Bar Chart)
+		const teachersData = {
+			labels: ['Comp. Eng', 'IT', 'MCA', 'MBA', 'Mechanical', 'E&TC', 'AI & DS'],
+			datasets: [
+				{
+					label: gettext('Number of Faculty Members'),
+					backgroundColor: [
+						'rgba(59, 130, 246, 0.8)',
+						'rgba(16, 185, 129, 0.8)',
+						'rgba(245, 158, 11, 0.8)',
+						'rgba(139, 92, 246, 0.8)',
+						'rgba(239, 68, 68, 0.8)',
+						'rgba(14, 165, 233, 0.8)',
+						'rgba(236, 72, 153, 0.8)'
+					],
+					borderWidth: 1,
+					data: [24, 18, 12, 16, 14, 10, 6] // Total = 100 Professors
+				}
+			]
+		};
+
+		new Chart(document.getElementById('teachers_per_course'), {
+			type: 'bar',
+			data: teachersData,
+			options: {
+				responsive: true,
+				plugins: {
+					title: {
+						display: true,
+						text: gettext('Number of Professors across Programs (Total: 100)'),
+						font: { size: 15, weight: 'bold' },
+						padding: 12
+					},
+					legend: { display: false }
+				},
+				scales: {
+					y: { beginAtZero: true, max: 30 }
+				}
+			}
+		});
+	});
+</script>
+{% endblock js %}

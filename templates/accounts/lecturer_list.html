@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Professors" %} | Grow'n'Learn{% endblock title %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">{% trans "Home" %}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{% trans "Professors" %}</li>
+    </ol>
+</nav>
+
+{% if request.user.is_superuser %}
+<div class="manage-wrap">
+    <a class="btn btn-primary" href="{% url 'add_lecturer' %}"><i class="fas fa-plus me-1"></i>{% trans "Add Professor" %}</a>
+    <a class="btn btn-outline-secondary" target="_blank" href="{% url 'lecturer_list_pdf' %}"><i class="fas fa-download me-1"></i>{% trans "Download PDF" %}</a>
+</div>
+{% endif %}
+
+<p class="title-1"><i class="fas fa-chalkboard-teacher"></i>{% trans "Professors & Faculty" %}</p>
+
+{% include 'snippets/messages.html' %}
+{% include 'snippets/filter_form.html' %}
+
+<div class="table-responsive table-shadow table-light table-striped m-0 mt-4">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>{% trans "ID No." %}</th>
+                <th>{% trans "Full Name" %}</th>
+                <th>{% trans "Email" %}</th>
+                <th>{% trans "Mob No." %}</th>
+                <th>{% trans "Department / City" %}</th>
+                <th>{% trans "Last Login" %}</th>
+                {% if request.user.is_superuser %}
+                <th>{% trans "Action" %}</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for lecturer in filter.qs %}
+            <tr>
+                <td>{{ forloop.counter }}.</td>
+                <td><span class="badge bg-light text-dark border">{{ lecturer.username }}</span></td>
+                <td><a href="{% url 'profile_single' lecturer.id %}" class="fw-semibold text-primary">{{ lecturer.get_full_name }}</a></td>
+                <td>{{ lecturer.email }}</td>
+                <td>{{ lecturer.phone }}</td>
+                <td>{{ lecturer.address|default:"Main Campus" }}</td>
+                <td><small class="text-muted">{{ lecturer.last_login|date:"M d, Y"|default:"Never" }}</small></td>
+                {% if request.user.is_superuser %}
+                <td> 
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                          <li><a class="dropdown-item" href="{% url 'staff_edit' pk=lecturer.pk %}"><i class="unstyled me-2 fas fa-edit text-primary"></i>{% trans "Update" %}</a></li>
+                          <li><a class="dropdown-item" target="_blank" href="{% url 'profile_single' lecturer.id %}?download_pdf=1"><i class="unstyled me-2 fas fa-download text-success"></i>{% trans "Download PDF" %}</a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="{% url 'lecturer_delete' pk=lecturer.pk %}"><i class="unstyled me-2 fas fa-trash-alt"></i>{% trans "Delete" %}</a></li>
+                        </ul>
+                    </div>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">
+                    <div class="table-empty-card">
+                        <div class="empty-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <h5>{% trans "No Professors Found" %}</h5>
+                        <p>{% trans "No professor records match the current filter or none have been added yet." %}</p>
+                        {% if request.user.is_superuser %}
+                        <a href="{% url 'add_lecturer' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>{% trans "Add Professor" %}
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock content %}
